@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Active Learning: Coin Toss Simulation</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            text-align: center;
+            padding: 10px;
+            margin: 0;
+        }
+        .container {
+            max-width: 500px;
+            margin: 20px auto;
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        h2 { color: #2c3e50; margin-bottom: 10px; }
+        p { color: #555; font-size: 16px; }
+        
+        /* Buttons Styling */
+        .btn-group { margin: 20px 0; }
+        
+        button {
+            padding: 12px 20px;
+            font-size: 16px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+            margin: 5px;
+        }
+        .btn-start { background-color: #27ae60; color: white; }
+        .btn-start:hover { background-color: #219150; }
+        
+        .btn-reset { background-color: #e74c3c; color: white; }
+        .btn-reset:hover { background-color: #c0392b; }
+
+        /* Stats Box */
+        .stats-box {
+            background-color: #ecf0f1;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 18px;
+            font-weight: bold;
+            color: #2c3e50;
+            display: none; /* Hidden initially */
+        }
+
+        /* Canvas (Graph) */
+        canvas {
+            width: 100%;
+            max-width: 400px;
+            background-color: #fff;
+            border-bottom: 2px solid #bdc3c7;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Law of Large Numbers</h2>
+    <p>నాణేన్ని 1000 సార్లు ఎగురవేస్తే ఫలితం (Probability) ఎలా ఉంటుందో గ్రాఫ్ ద్వారా చూడండి.</p>
+
+    <div class="btn-group">
+        <button class="btn-start" onclick="runSimulation()">Start Simulation</button>
+        <button class="btn-reset" onclick="resetSimulation()">Reset</button>
+    </div>
+
+    <div id="stats" class="stats-box">
+        Running...
+    </div>
+
+    <canvas id="myChart" width="400" height="300"></canvas>
+</div>
+
+<script>
+    const canvas = document.getElementById('myChart');
+    const ctx = canvas.getContext('2d');
+    const statsBox = document.getElementById("stats");
+
+    // మొదట్లో ఖాళీ గ్రాఫ్ చూపించడానికి
+    clearGraph();
+
+    function runSimulation() {
+        let heads = 0;
+        let tails = 0;
+        let total = 1000;
+
+        // 1. Simulation Logic (లెక్కింపు)
+        for (let i = 0; i < total; i++) {
+            if (Math.random() < 0.5) {
+                heads++;
+            } else {
+                tails++;
+            }
+        }
+
+        // 2. Display Numbers (అంకెలు చూపించడం)
+        let hPer = ((heads/total)*100).toFixed(1);
+        let tPer = ((tails/total)*100).toFixed(1);
+        
+        statsBox.style.display = "block";
+        statsBox.innerHTML = `
+            Total Tosses: ${total} <br><br>
+            <span style="color:#2980b9">HEADS: ${heads} (${hPer}%)</span> <br>
+            <span style="color:#d35400">TAILS: ${tails} (${tPer}%)</span>
+        `;
+
+        // 3. Draw Graph (గ్రాఫ్ గీయడం)
+        drawGraph(heads, tails, total);
+    }
+
+    function drawGraph(h, t, total) {
+        // Clear old graph
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        // Settings
+        const barWidth = 100;
+        const maxBarHeight = 250; 
+        const spacing = 60;
+        const baseline = canvas.height - 30;
+
+        // Calculate heights relative to total (normalization)
+        // బార్ ఎత్తు ఎంత ఉండాలి?
+        let hHeight = (h / total) * maxBarHeight * 1.8; 
+        let tHeight = (t / total) * maxBarHeight * 1.8;
+
+        // --- Draw HEADS Bar (Blue) ---
+        ctx.fillStyle = "#2980b9"; // Blue Color
+        ctx.fillRect(spacing, baseline - hHeight, barWidth, hHeight);
+        
+        // Text Label for Heads
+        ctx.fillStyle = "#000";
+        ctx.font = "bold 16px Arial";
+        ctx.textAlign = "center";
+        ctx.fillText("HEADS", spacing + (barWidth/2), baseline + 20);
+        ctx.fillText(h, spacing + (barWidth/2), baseline - hHeight - 5);
+
+        // --- Draw TAILS Bar (Orange) ---
+        ctx.fillStyle = "#d35400"; // Orange Color
+        ctx.fillRect(spacing + barWidth + spacing, baseline - tHeight, barWidth, tHeight);
+
+        // Text Label for Tails
+        ctx.fillStyle = "#000";
+        ctx.fillText("TAILS", spacing + barWidth + spacing + (barWidth/2), baseline + 20);
+        ctx.fillText(t, spacing + barWidth + spacing + (barWidth/2), baseline - tHeight - 5);
+    }
+
+    function resetSimulation() {
+        // Reset Text
+        statsBox.style.display = "none";
+        statsBox.innerHTML = "";
+        
+        // Clear Graph
+        clearGraph();
+    }
+
+    function clearGraph() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.font = "16px Arial";
+        ctx.fillStyle = "#95a5a6";
+        ctx.textAlign = "center";
+        ctx.fillText("Press 'Start Simulation' to see the Graph", canvas.width/2, canvas.height/2);
+    }
+</script>
+
+</body>
+</html>
